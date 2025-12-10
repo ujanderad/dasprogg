@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANA-LITE - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <h2>💳 DANA-LITE</h2>
+                <div>
+                    <span id="userEmail"></span>
+                    <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="dashboard-wrapper">
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <button class="nav-item active" onclick="switchPage('home')">🏠 Beranda</button>
+                    <button class="nav-item" onclick="switchPage('topup')">💰 Isi Saldo</button>
+                    <button class="nav-item" onclick="switchPage('transfer')">💳 Transfer</button>
+                    <button class="nav-item" onclick="switchPage('pulsa')">📶 Isi Pulsa</button>
+                    <button class="nav-item" onclick="switchPage('kuota')">🌐 Isi Kuota</button>
+                    <button class="nav-item" onclick="switchPage('tarik')">💵 Tarik Tunai</button>
+                    <button class="nav-item" onclick="switchPage('profile')">👤 Profil</button>
+                    <button class="nav-item" onclick="switchPage('history')">📊 Riwayat</button>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Home Page -->
+                <div id="page-home" class="page active">
+                    <div class="header-section">
+                        <h1>Selamat Datang! 👋</h1>
+                        <p id="greeting"></p>
+                    </div>
+
+                    <!-- Saldo Card -->
+                    <div class="saldo-card">
+                        <p>Saldo Anda</p>
+                        <h2 id="displaySaldo">Rp 0</h2>
+                        <p class="saldo-date" id="currentTime"></p>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="switchPage('topup')">
+                            <span class="icon">💰</span>
+                            <span>Isi Saldo</span>
+                        </button>
+                        <button class="quick-btn" onclick="switchPage('transfer')">
+                            <span class="icon">💳</span>
+                            <span>Transfer</span>
+                        </button>
+                        <button class="quick-btn" onclick="switchPage('tarik')">
+                            <span class="icon">💵</span>
+                            <span>Tarik Tunai</span>
+                        </button>
+                        <button class="quick-btn" onclick="switchPage('history')">
+                            <span class="icon">📊</span>
+                            <span>Riwayat</span>
+                        </button>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="section-card">
+                        <h3>📋 Transaksi Terakhir</h3>
+                        <div id="recentTransactions" class="transaction-list"></div>
+                    </div>
+                </div>
+
+                <!-- Top Up Page -->
+                <div id="page-topup" class="page">
+                    <h2>💰 Isi Saldo (Top Up)</h2>
+                    <form onsubmit="handleTopup(event)" class="form-card">
+                        <div class="form-group">
+                            <label>Metode Top Up</label>
+                            <select id="topupMetode" onchange="updateTopupUI()" required>
+                                <option value="">Pilih Metode</option>
+                                <option value="Bank">Transfer dari Bank</option>
+                                <option value="E-Wallet">Transfer dari E-Wallet Lain</option>
+                            </select>
+                        </div>
+                        <div id="bankInfo" class="info-box" style="display:none;">
+                            <p><strong>Virtual Account DANA-LITE:</strong></p>
+                            <ul>
+                                <li>BNI: 1234567890123456</li>
+                                <li>Mandiri: 1234567890123</li>
+                                <li>BCA: 1234567890123</li>
+                            </ul>
+                        </div>
+                        <div id="ewalletInfo" class="info-box" style="display:none;">
+                            <p><strong>Transfer dari E-Wallet:</strong></p>
+                            <ul>
+                                <li>GoPay</li>
+                                <li>OVO</li>
+                                <li>ShopeePay</li>
+                            </ul>
+                            <p style="margin-top: 0.5rem; font-size: 0.85rem; opacity: 0.9;">
+                                💡 Kirim ke ID/nomor DANA-LITE Anda yang terdaftar
+                            </p>
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal Top Up (Rp)</label>
+                            <input type="number" id="topupNominal" min="1000" step="1000" placeholder="Contoh: 100000" required>
+                        </div>
+                        <button type="submit" class="btn-primary">✅ Top Up Sekarang</button>
+                        <div id="topupMessage" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Transfer Page -->
+                <div id="page-transfer" class="page">
+                    <h2>💳 Transfer</h2>
+                    <form onsubmit="handleTransfer(event)" class="form-card">
+                        <div class="form-group">
+                            <label>Tipe Transfer</label>
+                            <select id="transferTipe" onchange="updateTransferUI()" required>
+                                <option value="">Pilih Tipe</option>
+                                <option value="bank">Transfer ke Bank</option>
+                                <option value="ewallet">Transfer ke E-Wallet</option>
+                            </select>
+                        </div>
+                        <div id="bankSelect" style="display:none;">
+                            <div class="form-group">
+                                <label>Bank Tujuan</label>
+                                <select id="bankTujuan">
+                                    <option value="">Pilih Bank</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="ewalletSelect" style="display:none;">
+                            <div class="form-group">
+                                <label>E-Wallet Tujuan</label>
+                                <select id="ewalletTujuan">
+                                    <option value="">Pilih E-Wallet</option>
+                                </select>
+                            </div>
+                            <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.5rem;">
+                                💡 Pilihan E-Wallet: GoPay, OVO, ShopeePay
+                            </p>
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Tujuan</label>
+                            <input type="text" id="transferNomor" placeholder="Contoh: 1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal Transfer (Rp)</label>
+                            <input type="number" id="transferNominal" min="10000" step="1000" placeholder="Min: Rp 10.000">
+                        </div>
+                        <button type="submit" class="btn-primary">✅ Transfer Sekarang</button>
+                        <div id="transferMessage" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Pulsa Page -->
+                <div id="page-pulsa" class="page">
+                    <h2>📶 Isi Pulsa</h2>
+                    <form onsubmit="handlePulsa(event)" class="form-card">
+                        <div class="form-group">
+                            <label>Provider Pulsa</label>
+                            <select id="pulseProvider" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Telepon (10-13 digit)</label>
+                            <input type="text" id="pulsePhone" placeholder="Contoh: 081234567890" pattern="[0-9]{10,13}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal Pulsa</label>
+                            <div class="pulsa-options">
+                                <button type="button" class="pulsa-btn" data-value="5000">Rp 5.000</button>
+                                <button type="button" class="pulsa-btn" data-value="10000">Rp 10.000</button>
+                                <button type="button" class="pulsa-btn" data-value="20000">Rp 20.000</button>
+                                <button type="button" class="pulsa-btn" data-value="50000">Rp 50.000</button>
+                                <button type="button" class="pulsa-btn" data-value="100000">Rp 100.000</button>
+                            </div>
+                            <input type="hidden" id="pulseNominal" required>
+                        </div>
+                        <button type="submit" class="btn-primary">✅ Isi Pulsa</button>
+                        <div id="pulseMessage" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Kuota Page -->
+                <div id="page-kuota" class="page">
+                    <h2>🌐 Isi Kuota Data</h2>
+                    <form onsubmit="handleKuota(event)" class="form-card">
+                        <div class="form-group">
+                            <label>Provider</label>
+                            <select id="kuotaProvider" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Telepon (10-13 digit)</label>
+                            <input type="text" id="kuotaPhone" placeholder="Contoh: 081234567890" pattern="[0-9]{10,13}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Paket Kuota</label>
+                            <select id="kuotaPaket" required onchange="updateKuotaNominal()">
+                                <option value="">Pilih Paket</option>
+                                <option value="25000-5GB">5 GB / 30 Hari (Rp 25.000)</option>
+                                <option value="45000-15GB">15 GB / 30 Hari (Rp 45.000)</option>
+                                <option value="80000-30GB">30 GB / 30 Hari (Rp 80.000)</option>
+                            </select>
+                            <input type="hidden" id="kuotaNominal">
+                        </div>
+                        <button type="submit" class="btn-primary">✅ Isi Kuota</button>
+                        <div id="kuotaMessage" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Tarik Tunai Page -->
+                <div id="page-tarik" class="page">
+                    <h2>💵 Tarik Tunai</h2>
+                    <form onsubmit="handleTarik(event)" class="form-card">
+                        <div class="form-group">
+                            <label>Tipe Tarik Tunai</label>
+                            <select id="tarikTipe" onchange="updateTarikUI()" required>
+                                <option value="">Pilih Tipe</option>
+                                <option value="ritel">Tarik Tunai via Gerai Ritel</option>
+                                <option value="bank">Tarik Tunai ke Rekening Bank</option>
+                            </select>
+                        </div>
+                        <div id="ritelSelect" style="display:none;">
+                            <div class="form-group">
+                                <label>Pilih Gerai</label>
+                                <select id="ritelGerai">
+                                    <option value="">Pilih Gerai</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="bankTarikSelect" style="display:none;">
+                            <div class="form-group">
+                                <label>Bank Tujuan</label>
+                                <select id="bankTarikTujuan">
+                                    <option value="">Pilih Bank</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nomor Rekening</label>
+                                <input type="text" id="tarikRekening" placeholder="Contoh: 1234567890">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal Tarik (Rp, Min 50.000, kelipatan 10.000)</label>
+                            <input type="number" id="tarikNominal" min="50000" step="10000" placeholder="Contoh: 100000">
+                        </div>
+                        <button type="submit" class="btn-primary">✅ Tarik Sekarang</button>
+                        <div id="tarikMessage" class="message"></div>
+                    </form>
+                </div>
+
+                <!-- Profile Page -->
+                <div id="page-profile" class="page">
+                    <h2>👤 Profil Saya</h2>
+                    <div class="form-card">
+                        <div id="profileDisplay" class="profile-display"></div>
+                        <button class="btn-secondary" onclick="toggleProfileEdit()">✏️ Edit Profil</button>
+                    </div>
+
+                    <div id="profileEditForm" class="form-card" style="display:none; margin-top: 20px;">
+                        <h3>Edit Profil</h3>
+                        <form onsubmit="handleProfileUpdate(event)">
+                            <div class="form-group">
+                                <label>Nama Lengkap</label>
+                                <input type="text" id="editNamaLengkap" placeholder="Masukkan nama lengkap">
+                            </div>
+                            <div class="form-group">
+                                <label>Tanggal Lahir (DD-MM-YYYY)</label>
+                                <input type="text" id="editTanggalLahir" placeholder="31-12-1990">
+                            </div>
+                            <div class="form-group">
+                                <label>Nomor HP</label>
+                                <input type="text" id="editNomorHP" placeholder="Masukkan nomor HP (10-13 digit)" pattern="[0-9]{10,13}">
+                            </div>
+                            <button type="submit" class="btn-primary">💾 Simpan Perubahan</button>
+                            <button type="button" class="btn-secondary" onclick="toggleProfileEdit()">Batal</button>
+                            <div id="profileMessage" class="message"></div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- History Page -->
+                <div id="page-history" class="page">
+                    <h2>📊 Riwayat Transaksi</h2>
+                    <div id="historyContainer" class="history-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>
